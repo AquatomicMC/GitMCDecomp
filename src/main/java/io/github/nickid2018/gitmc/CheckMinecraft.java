@@ -72,7 +72,7 @@ public class CheckMinecraft {
 
     private static void initVersions() throws IOException, URISyntaxException {
         versionManifest = JsonParser.parseReader(new InputStreamReader(
-                new URI("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").toURL().openStream())).getAsJsonObject();
+                new URI("https://piston-meta.mojang.com/mc/game/version_manifest.json").toURL().openStream())).getAsJsonObject();
         versionManifest.getAsJsonArray("versions").forEach(
                 e -> {
                     JsonObject object = e.getAsJsonObject();
