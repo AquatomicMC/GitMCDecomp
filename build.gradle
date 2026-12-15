@@ -14,6 +14,10 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    vineflowerBundle
+}
+
 dependencies {
     implementation 'org.ow2.asm:asm-commons:9.11.1'
     implementation 'commons-io:commons-io:2.22.0'
@@ -23,7 +27,24 @@ dependencies {
     implementation "net.fabricmc:tiny-remapper:0.14.1"
 
     implementation 'net.fabricmc:cfr:0.2.2'
-    implementation 'org.vineflower:vineflower:1.12.0'
+    implementation vineflowerBundle('org.vineflower:vineflower:1.12.0')
+    compileOnly fileTree(dir: "${layout.buildDirectory.get()}/extracted-vineflower-plugins", include: ['*.jar'])
+}
+
+tasks.register('extractVineflowerPlugins', Copy) {
+    from {
+        configurations.vineflowerBundle.collect { zipTree(it) }
+    }
+    include 'META-INF/plugins/*.jar'
+    eachFile { f ->
+        f.path = f.name
+    }
+    includeEmptyDirs = false
+    into "${layout.buildDirectory.get()}/extracted-vineflower-plugins"
+}
+
+tasks.named('compileJava') {
+    dependsOn 'extractVineflowerPlugins'
 }
 
 shadowJar {
