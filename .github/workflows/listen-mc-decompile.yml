@@ -129,6 +129,15 @@ jobs:
             rm $i
           done
 
+      - name: Ignore signature data (Unobfuscated)
+        if: env.fail == 'false'
+        run: |
+          cd write/src/main/resources/META-INF
+          sed -i '/^Main-Class:/ { n; q; }' MANIFEST.MF
+          for i in `find . -name "*.SF" -o -name "*.RSA" -type f`; do
+            rm $i
+          done
+
       - name: Convert NBT to SNBT
         if: env.fail == 'false'
         run: |
